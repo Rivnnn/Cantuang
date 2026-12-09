@@ -11,6 +11,7 @@ import 'package:catat_uang/presentation/providers/database_provider.dart';
 import 'package:catat_uang/presentation/providers/funding_source_provider.dart';
 import 'package:catat_uang/presentation/providers/goal_budget_provider.dart';
 import 'package:catat_uang/presentation/providers/history_provider.dart';
+import 'package:catat_uang/presentation/providers/home_widget_provider.dart';
 import 'package:catat_uang/presentation/providers/reconciliation_and_report_provider.dart';
 import 'package:catat_uang/presentation/providers/streak_and_reminder_provider.dart';
 import 'package:catat_uang/presentation/widgets/input_transaction_sheet.dart';
@@ -32,6 +33,7 @@ class HomeSummaryScreen extends ConsumerWidget {
     final budgetAsync = ref.watch(goalBudgetOverviewProvider);
     final streakAsync = ref.watch(dailyStreakProvider);
     final historyState = ref.watch(historyProvider);
+    final isMasked = ref.watch(homeWidgetMaskProvider).valueOrNull ?? false;
     final sources = ref.watch(allFundingSourcesProvider).valueOrNull ?? [];
     final categories = ref.watch(allCategoriesProvider).valueOrNull ?? [];
     final colorScheme = Theme.of(context).colorScheme;
@@ -75,12 +77,32 @@ class HomeSummaryScreen extends ConsumerWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Total Uang Aktif',
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontWeight: FontWeight.w500,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Total Uang Aktif',
+                        style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref
+                              .read(homeWidgetMaskProvider.notifier)
+                              .setMaskBalance(!isMasked);
+                        },
+                        child: Icon(
+                          isMasked
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 18,
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
+                      ),
+                    ],
                   ),
                   if (onOpenFunds != null)
                     InkWell(
@@ -135,7 +157,7 @@ class HomeSummaryScreen extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    RupiahFormatter.format(wallet.totalMoney),
+                    isMasked ? 'Rp ••••••' : RupiahFormatter.format(wallet.totalMoney),
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                       color: Colors.white,
