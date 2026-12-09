@@ -27,19 +27,24 @@ class CatatUangWidgetProvider : HomeWidgetProvider() {
                     "streak_status_text",
                     "Catat 1 transaksi hari ini"
                 ) ?: "Catat 1 transaksi hari ini"
-                val updatedAt = widgetData.getString("updated_at_text", "CatatUang") ?: "CatatUang"
+                val updatedAt = widgetData.getString("updated_at_text", "Cantuang") ?: "Cantuang"
+                val income = widgetData.getString("income_text", "+Rp0") ?: "+Rp0"
+                val expense = widgetData.getString("expense_text", "-Rp0") ?: "-Rp0"
 
                 setTextViewText(R.id.tv_widget_balance, balance)
                 setTextViewText(R.id.tv_widget_sources, sources)
                 setTextViewText(R.id.tv_widget_streak, streak)
                 setTextViewText(R.id.tv_widget_streak_status, streakStatus)
                 setTextViewText(R.id.tv_widget_updated, updatedAt)
+                setTextViewText(R.id.tv_widget_income, income)
+                setTextViewText(R.id.tv_widget_expense, expense)
 
                 val pendingIntent = HomeWidgetLaunchIntent.getActivity(
                     context,
                     MainActivity::class.java
                 )
                 setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+                setOnClickPendingIntent(R.id.btn_widget_add, pendingIntent)
             }
 
             appWidgetManager.updateAppWidget(appWidgetId, views)

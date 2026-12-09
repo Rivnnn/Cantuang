@@ -343,12 +343,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                     prefixIcon: const Icon(Icons.search, size: 20),
                     suffixIcon: filter.searchQuery.isNotEmpty
                         ? IconButton(
-                      icon: const Icon(Icons.clear, size: 18),
-                      onPressed: () {
-                        _searchController.clear();
-                        notifier.setSearchQuery('');
-                      },
-                    )
+                            icon: const Icon(Icons.clear, size: 18),
+                            onPressed: () {
+                              _searchController.clear();
+                              notifier.setSearchQuery('');
+                            },
+                          )
                         : null,
                     isDense: true,
                     border: OutlineInputBorder(
@@ -357,26 +357,6 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                   onChanged: notifier.setSearchQuery,
                 ),
-              ),
-              PopupMenuButton<String>(
-                tooltip: 'Opsi Uji Performa',
-                onSelected: (value) {
-                  if (value == 'seed_5000') {
-                    _handleSeed5000();
-                  } else if (value == 'clear_dummy') {
-                    _handleClearDummy();
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: 'seed_5000',
-                    child: Text('Isi 5.000 Transaksi Uji'),
-                  ),
-                  PopupMenuItem(
-                    value: 'clear_dummy',
-                    child: Text('Hapus Transaksi Uji'),
-                  ),
-                ],
               ),
             ],
           ),

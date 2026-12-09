@@ -325,7 +325,7 @@ class GoalsScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Tujuan Tabungan (${feasibility.prioritizedPlans.length})',
+                        'Target Impian (${feasibility.prioritizedPlans.length})',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -336,7 +336,7 @@ class GoalsScreen extends ConsumerWidget {
                     FilledButton.tonalIcon(
                       onPressed: () => _openGoalForm(context),
                       icon: const Icon(Icons.add, size: 18),
-                      label: const Text('Tujuan'),
+                      label: const Text('Impian'),
                     ),
                   ],
                 ),

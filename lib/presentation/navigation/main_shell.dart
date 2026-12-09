@@ -23,7 +23,7 @@ class _MainShellState extends State<MainShell> {
     'Cantuang',
     'Riwayat',
     'Dana',
-    'Tujuan',
+    'Impian',
     'Laporan',
   ];
 
@@ -159,9 +159,9 @@ class _MainShellState extends State<MainShell> {
                 onTap: () => _selectTab(2),
               ),
               _FloatingNavItem(
-                icon: Icons.savings_outlined,
-                selectedIcon: Icons.savings_rounded,
-                label: 'Tujuan',
+                icon: Icons.auto_awesome_outlined,
+                selectedIcon: Icons.auto_awesome,
+                label: 'Impian',
                 selected: _selectedIndex == 3,
                 onTap: () => _selectTab(3),
               ),

@@ -8,6 +8,8 @@ class HomeWidgetSnapshot {
   final String streakCountText;
   final String streakStatusText;
   final String updatedAtText;
+  final String incomeText;
+  final String expenseText;
   final bool isBalanceMasked;
 
   const HomeWidgetSnapshot({
@@ -16,6 +18,8 @@ class HomeWidgetSnapshot {
     required this.streakCountText,
     required this.streakStatusText,
     required this.updatedAtText,
+    required this.incomeText,
+    required this.expenseText,
     required this.isBalanceMasked,
   });
 
@@ -24,6 +28,8 @@ class HomeWidgetSnapshot {
     required int activeSourcesCount,
     required StreakSummary streak,
     required bool maskBalance,
+    int totalIncome = 0,
+    int totalExpense = 0,
     DateTime? updatedAt,
   }) {
     final balanceText =
@@ -54,6 +60,8 @@ class HomeWidgetSnapshot {
       streakCountText: streakCount,
       streakStatusText: streakStatus,
       updatedAtText: 'Cantuang • $timeStr',
+      incomeText: maskBalance ? '+Rp ••••••' : '+${RupiahFormatter.format(totalIncome)}',
+      expenseText: maskBalance ? '-Rp ••••••' : '-${RupiahFormatter.format(totalExpense)}',
       isBalanceMasked: maskBalance,
     );
   }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:catat_uang/core/utils/rupiah_formatter.dart';
 import 'package:catat_uang/data/database/daos/budget_dao.dart';
 import 'package:catat_uang/presentation/providers/goal_budget_provider.dart';
+import 'package:catat_uang/presentation/widgets/top_toast_notification.dart';
 
 class BudgetConfigSheet extends ConsumerStatefulWidget {
   final DateTime month;
@@ -67,12 +68,9 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
 
   Future<void> _submit() async {
     if (_totalPct != 100) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Total persentase saat ini $_totalPct%. Harus tepat 100%.',
-          ),
-        ),
+      TopToast.showError(
+        context,
+        'Total persentase saat ini $_totalPct%. Harus tepat 100%.',
       );
       return;
     }
@@ -82,28 +80,27 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
 
     try {
       await ref.read(goalBudgetActionsProvider).updateBudgetPlan(
-        month: widget.month,
-        planId: widget.bundle.plan.id,
-        incomeReference: income,
-        kebutuhanPercent: _kebPct,
-        keinginanPercent: _keiPct,
-        tabunganPercent: _tabPct,
-      );
+            month: widget.month,
+            planId: widget.bundle.plan.id,
+            incomeReference: income,
+            kebutuhanPercent: _kebPct,
+            keinginanPercent: _keiPct,
+            tabunganPercent: _tabPct,
+          );
       if (!mounted) return;
+      TopToast.showSuccess(context, 'Rencana anggaran diperbarui');
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal menyimpan anggaran: $e')),
-      );
+      TopToast.showError(context, 'Gagal menyimpan anggaran: $e');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final incomePreview =
-    RupiahFormatter.parseDigitsOnly(_incomeController.text);
+        RupiahFormatter.parseDigitsOnly(_incomeController.text);
     final isTotalValid = _totalPct == 100;
     final colorScheme = Theme.of(context).colorScheme;
 
@@ -122,12 +119,14 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'Atur Anggaran Bulanan',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Atur Anggaran Bulanan',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 TextButton(
@@ -144,8 +143,9 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: const InputDecoration(
                 labelText: 'Pemasukan Acuan Bulanan (Rp)',
-                prefixText: 'Rp',
+                prefixText: 'Rp ',
                 border: OutlineInputBorder(),
+                isDense: true,
               ),
               onChanged: (raw) {
                 final val = RupiahFormatter.parseDigitsOnly(raw);
@@ -154,13 +154,13 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
                   _incomeController.value = TextEditingValue(
                     text: formatted,
                     selection:
-                    TextSelection.collapsed(offset: formatted.length),
+                        TextSelection.collapsed(offset: formatted.length),
                   );
                 }
                 setState(() {});
               },
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -168,10 +168,10 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
                     controller: _kebutuhanController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: 'Kebutuhan (%)',
-                      helperText: RupiahFormatter.format(previewNominal(_kebPct)),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'Kebutuhan %',
+                      border: OutlineInputBorder(),
+                      isDense: true,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -182,10 +182,10 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
                     controller: _keinginanController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: 'Keinginan (%)',
-                      helperText: RupiahFormatter.format(previewNominal(_keiPct)),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'Keinginan %',
+                      border: OutlineInputBorder(),
+                      isDense: true,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
@@ -196,37 +196,102 @@ class _BudgetConfigSheetState extends ConsumerState<BudgetConfigSheet> {
                     controller: _tabunganController,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: 'Tabungan (%)',
-                      helperText: RupiahFormatter.format(previewNominal(_tabPct)),
-                      border: const OutlineInputBorder(),
+                    decoration: const InputDecoration(
+                      labelText: 'Tabungan %',
+                      border: OutlineInputBorder(),
+                      isDense: true,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+
+            // Nominal Preview Bar
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _NominalPreview(
+                    label: 'Kebutuhan',
+                    value: previewNominal(_kebPct),
+                  ),
+                  _NominalPreview(
+                    label: 'Keinginan',
+                    value: previewNominal(_keiPct),
+                  ),
+                  _NominalPreview(
+                    label: 'Tabungan',
+                    value: previewNominal(_tabPct),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 10),
+
             Text(
               'Total Persentase: $_totalPct% ${isTotalValid ? "(Sesuai)" : "(Harus tepat 100%)"}',
               style: TextStyle(
                 fontWeight: FontWeight.w600,
+                fontSize: 13,
                 color: isTotalValid ? colorScheme.primary : colorScheme.error,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
               height: 48,
               child: FilledButton.icon(
                 onPressed: (_isSaving || !isTotalValid) ? null : _submit,
                 icon: const Icon(Icons.check),
-                label: const Text('Simpan Rencana Anggaran'),
+                label: Text(_isSaving ? 'Menyimpan...' : 'Simpan Rencana Anggaran'),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NominalPreview extends StatelessWidget {
+  final String label;
+  final int value;
+
+  const _NominalPreview({
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            RupiahFormatter.format(value),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

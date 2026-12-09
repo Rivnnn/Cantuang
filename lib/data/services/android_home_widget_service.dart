@@ -9,7 +9,7 @@ class AndroidHomeWidgetService {
   AndroidHomeWidgetService._();
 
   static final AndroidHomeWidgetService instance =
-  AndroidHomeWidgetService._();
+      AndroidHomeWidgetService._();
 
   static const String androidProviderName = 'CatatUangWidgetProvider';
 
@@ -18,6 +18,8 @@ class AndroidHomeWidgetService {
   static const String keyStreakCount = 'streak_count_text';
   static const String keyStreakStatus = 'streak_status_text';
   static const String keyUpdatedAt = 'updated_at_text';
+  static const String keyIncomeText = 'income_text';
+  static const String keyExpenseText = 'expense_text';
 
   bool _initialized = false;
 
@@ -78,6 +80,14 @@ class AndroidHomeWidgetService {
       await HomeWidget.saveWidgetData<String>(
         keyUpdatedAt,
         snapshot.updatedAtText,
+      );
+      await HomeWidget.saveWidgetData<String>(
+        keyIncomeText,
+        snapshot.incomeText,
+      );
+      await HomeWidget.saveWidgetData<String>(
+        keyExpenseText,
+        snapshot.expenseText,
       );
 
       await HomeWidget.updateWidget(
