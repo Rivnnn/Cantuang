@@ -30,8 +30,18 @@ class PinStorageService {
   static const String _keyPinLength = 'catatuang_pin_length_v1';
   static const String _keyFailedAttempts = 'catatuang_pin_failed_attempts_v1';
   static const String _keyLockoutUntil = 'catatuang_pin_lockout_until_v1';
+  static const String _keyBiometricEnabled = 'catatuang_biometric_enabled_v1';
 
   final PinSecurityService _securityService = const PinSecurityService();
+
+  Future<bool> loadBiometricPreference() async {
+    final raw = await _storage.read(key: _keyBiometricEnabled);
+    return raw == 'true';
+  }
+
+  Future<void> saveBiometricPreference(bool enabled) async {
+    await _storage.write(key: _keyBiometricEnabled, value: enabled ? 'true' : 'false');
+  }
 
   /// Mengambil kunci enkripsi 256-bit untuk SQLCipher dari Android Keystore,
   /// atau membuatkannya secara otomatis jika belum pernah dibuat.

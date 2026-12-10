@@ -368,6 +368,31 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                   ),
                 ],
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: const Icon(Icons.fingerprint),
+                  title: const Text(
+                    'Buka dengan Sidik Jari / Biometrik',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: const Text(
+                    'Gunakan pemindai biometrik perangkat saat membuka Cantuang.',
+                  ),
+                  value: securityState.isBiometricEnabled,
+                  onChanged: (val) async {
+                    await ref
+                        .read(appSecurityProvider.notifier)
+                        .setBiometricEnabled(val);
+                    if (context.mounted) {
+                      TopToast.showSuccess(
+                        context,
+                        val
+                            ? 'Otentikasi biometrik diaktifkan'
+                            : 'Otentikasi biometrik dinonaktifkan',
+                      );
+                    }
+                  },
+                ),
               ],
             ),
           ),

@@ -14,6 +14,7 @@ class TransactionInputState {
   final DateTime selectedDate;
   final String note;
   final int adminFee;
+  final String? receiptImagePath;
   final bool isSaving;
   final String? errorMessage;
 
@@ -26,6 +27,7 @@ class TransactionInputState {
     required this.selectedDate,
     this.note = '',
     this.adminFee = 0,
+    this.receiptImagePath,
     this.isSaving = false,
     this.errorMessage,
   });
@@ -60,6 +62,8 @@ class TransactionInputState {
     DateTime? selectedDate,
     String? note,
     int? adminFee,
+    String? receiptImagePath,
+    bool clearReceiptImagePath = false,
     bool? isSaving,
     String? errorMessage,
     bool clearErrorMessage = false,
@@ -79,9 +83,12 @@ class TransactionInputState {
       selectedDate: selectedDate ?? this.selectedDate,
       note: note ?? this.note,
       adminFee: adminFee ?? this.adminFee,
+      receiptImagePath: clearReceiptImagePath
+          ? null
+          : (receiptImagePath ?? this.receiptImagePath),
       isSaving: isSaving ?? this.isSaving,
       errorMessage:
-      clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
@@ -158,7 +165,7 @@ class TransactionInputNotifier extends Notifier<TransactionInputState> {
             state.selectedTargetSourceId == state.selectedSourceId ||
             !activeSources.any((s) => s.id == state.selectedTargetSourceId))) {
       final fallbackTarget = activeSources.firstWhere(
-            (s) => s.id != state.selectedSourceId,
+        (s) => s.id != state.selectedSourceId,
       );
       state = state.copyWith(selectedTargetSourceId: fallbackTarget.id);
     }
@@ -203,6 +210,13 @@ class TransactionInputNotifier extends Notifier<TransactionInputState> {
     state = state.copyWith(adminFee: fee < 0 ? 0 : fee);
   }
 
+  void setReceiptImagePath(String? path) {
+    state = state.copyWith(
+      receiptImagePath: path,
+      clearReceiptImagePath: path == null,
+    );
+  }
+
   Future<bool> saveTransaction() async {
     if (state.amount <= 0) {
       state = state.copyWith(errorMessage: 'Nominal harus lebih dari Rp0.');
@@ -243,6 +257,7 @@ class TransactionInputNotifier extends Notifier<TransactionInputState> {
         targetSourceId: Value(isTransfer ? state.selectedTargetSourceId : null),
         categoryId: Value(isTransfer ? null : state.selectedCategoryId),
         note: Value(trimmedNote.isEmpty ? null : trimmedNote),
+        receiptImagePath: Value(state.receiptImagePath),
       );
 
       TransactionsCompanion? adminFeeEntry;
@@ -284,6 +299,7 @@ class TransactionInputNotifier extends Notifier<TransactionInputState> {
         selectedDate: DateTime(now.year, now.month, now.day),
         note: '',
         adminFee: 0,
+        receiptImagePath: null,
         isSaving: false,
       );
       return true;
@@ -298,6 +314,6 @@ class TransactionInputNotifier extends Notifier<TransactionInputState> {
 }
 
 final transactionInputProvider =
-NotifierProvider<TransactionInputNotifier, TransactionInputState>(
+    NotifierProvider<TransactionInputNotifier, TransactionInputState>(
   TransactionInputNotifier.new,
 );

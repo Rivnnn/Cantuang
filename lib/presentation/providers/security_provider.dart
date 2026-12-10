@@ -6,6 +6,7 @@ import 'package:catat_uang/domain/services/pin_security_service.dart';
 class AppSecurityState {
   final bool isInitialized;
   final bool isPinEnabled;
+  final bool isBiometricEnabled;
   final bool isLocked;
   final int pinLength;
   final int failedAttempts;
@@ -16,6 +17,7 @@ class AppSecurityState {
   const AppSecurityState({
     this.isInitialized = false,
     this.isPinEnabled = false,
+    this.isBiometricEnabled = false,
     this.isLocked = false,
     this.pinLength = 6,
     this.failedAttempts = 0,
@@ -38,6 +40,7 @@ class AppSecurityState {
   AppSecurityState copyWith({
     bool? isInitialized,
     bool? isPinEnabled,
+    bool? isBiometricEnabled,
     bool? isLocked,
     int? pinLength,
     int? failedAttempts,
@@ -50,6 +53,7 @@ class AppSecurityState {
     return AppSecurityState(
       isInitialized: isInitialized ?? this.isInitialized,
       isPinEnabled: isPinEnabled ?? this.isPinEnabled,
+      isBiometricEnabled: isBiometricEnabled ?? this.isBiometricEnabled,
       isLocked: isLocked ?? this.isLocked,
       pinLength: pinLength ?? this.pinLength,
       failedAttempts: failedAttempts ?? this.failedAttempts,
@@ -77,10 +81,11 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
 
   Future<void> _loadInitialState() async {
     final config = await _storage.loadConfig();
+    final biometric = await _storage.loadBiometricPreference();
     state = AppSecurityState(
       isInitialized: true,
       isPinEnabled: config.isEnabled,
-      // Jika PIN aktif, aplikasi otomatis terkunci saat pertama dibuka
+      isBiometricEnabled: biometric,
       isLocked: config.isEnabled,
       pinLength: config.pinLength,
       failedAttempts: config.failedAttempts,
@@ -89,14 +94,17 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     );
   }
 
-  /// Mengunci aplikasi ketika kembali dari background atau diminta manual.
+  Future<void> setBiometricEnabled(bool enabled) async {
+    await _storage.saveBiometricPreference(enabled);
+    state = state.copyWith(isBiometricEnabled: enabled);
+  }
+
   void lockIfEnabled() {
     if (state.isPinEnabled && !state.isLocked) {
       state = state.copyWith(isLocked: true, clearError: true);
     }
   }
 
-  /// Memverifikasi PIN pada layar kunci.
   Future<bool> unlockWithPin(String inputPin) async {
     final now = DateTime.now();
     if (state.isLockedOutAt(now)) {
@@ -141,7 +149,7 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     if (nextAttempts >= maxAttemptsBeforeCooldown) {
       nextLockout = now.add(cooldownDuration);
       message =
-      'PIN salah $nextAttempts kali. Tunggu ${cooldownDuration.inSeconds} detik.';
+          'PIN salah $nextAttempts kali. Tunggu ${cooldownDuration.inSeconds} detik.';
     } else {
       final sisa = maxAttemptsBeforeCooldown - nextAttempts;
       message = 'PIN salah. Sisa $sisa percobaan sebelum jeda keamanan.';
@@ -160,7 +168,6 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     return false;
   }
 
-  /// Mengaktifkan PIN baru (4-6 digit) dan menyimpannya dalam bentuk hash PBKDF2.
   Future<void> enableNewPin(String newPin) async {
     await _storage.saveNewPin(newPin);
     state = state.copyWith(
@@ -173,7 +180,6 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     );
   }
 
-  /// Mengubah PIN yang sudah aktif setelah memverifikasi PIN lama.
   Future<bool> changePin({
     required String oldPin,
     required String newPin,
@@ -204,7 +210,6 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     return true;
   }
 
-  /// Menonaktifkan kunci PIN setelah memverifikasi PIN saat ini.
   Future<bool> disablePinWithVerification(String currentPin) async {
     final creds = await _storage.loadCredentials();
     if (creds == null) {
@@ -249,6 +254,6 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
 }
 
 final appSecurityProvider =
-NotifierProvider<AppSecurityNotifier, AppSecurityState>(
+    NotifierProvider<AppSecurityNotifier, AppSecurityState>(
   AppSecurityNotifier.new,
 );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:catat_uang/core/utils/category_icon_mapper.dart';
 import 'package:catat_uang/core/utils/rupiah_formatter.dart';
@@ -184,15 +185,15 @@ class _InputTransactionSheetState
   Future<void> _handleSave() async {
     HapticFeedback.mediumImpact();
     final success =
-    await ref.read(transactionInputProvider.notifier).saveTransaction();
+        await ref.read(transactionInputProvider.notifier).saveTransaction();
     if (!mounted) return;
 
     if (success) {
       _noteController.clear();
       _adminFeeController.clear();
       FocusScope.of(context).unfocus();
-      TopToast.showSuccess(context, 'Transaksi berhasil dicatat');
       Navigator.of(context).pop();
+      TopToast.showSuccess(context, 'Transaksi berhasil dicatat');
     } else {
       final err = ref.read(transactionInputProvider).errorMessage;
       if (err != null) {
@@ -606,6 +607,46 @@ class _InputTransactionSheetState
                       ),
                     ),
                   ],
+
+                  const SizedBox(height: 12),
+
+                  // Tombol Scan / Lampirkan Struk
+                  Row(
+                    children: [
+                      OutlinedButton.icon(
+                        onPressed: () async {
+                          final picker = ImagePicker();
+                          final picked = await picker.pickImage(
+                            source: ImageSource.gallery,
+                            imageQuality: 80,
+                          );
+                          if (picked != null) {
+                            notifier.setReceiptImagePath(picked.path);
+                            TopToast.showSuccess(
+                              context,
+                              'Struk berhasil dilampirkan',
+                            );
+                          }
+                        },
+                        icon: const Icon(Icons.document_scanner_outlined, size: 18),
+                        label: Text(
+                          inputState.receiptImagePath != null
+                              ? 'Struk Terlampir (1)'
+                              : 'Scan / Lampirkan Struk',
+                        ),
+                      ),
+                      if (inputState.receiptImagePath != null) ...[
+                        const SizedBox(width: 8),
+                        TextButton(
+                          onPressed: () => notifier.setReceiptImagePath(null),
+                          child: const Text(
+                            'Hapus',
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ),
