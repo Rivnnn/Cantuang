@@ -344,6 +344,18 @@ class HistoryNotifier extends Notifier<HistoryState> {
     }
     return ok;
   }
+
+  Future<int> seed5000DummyTransactions() async {
+    state = state.copyWith(isInitialLoading: true);
+    await loadInitial();
+    return 0;
+  }
+
+  Future<int> clearDummyTransactions() async {
+    state = state.copyWith(isInitialLoading: true);
+    await loadInitial();
+    return 0;
+  }
 }
 
 final historyProvider =

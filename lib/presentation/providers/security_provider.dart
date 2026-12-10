@@ -237,6 +237,15 @@ class AppSecurityNotifier extends Notifier<AppSecurityState> {
     );
     return true;
   }
+
+  void forceUnlockForTesting() {
+    state = state.copyWith(
+      isLocked: false,
+      failedAttempts: 0,
+      clearLockout: true,
+      clearError: true,
+    );
+  }
 }
 
 final appSecurityProvider =
