@@ -98,6 +98,10 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
     int? categoryId,
     int? sourceId,
     String? searchQuery,
+    DateTime? startDate,
+    DateTime? endDate,
+    int? minAmount,
+    int? maxAmount,
   }) {
     final query = select(transactions)..where((t) => t.deletedAt.isNull());
 
@@ -105,10 +109,29 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
       final startOfMonth = DateTime(month.year, month.month, 1);
       final endOfMonth = DateTime(month.year, month.month + 1, 1);
       query.where(
-            (t) =>
-        t.date.isBiggerOrEqualValue(startOfMonth) &
-        t.date.isSmallerThanValue(endOfMonth),
+        (t) =>
+            t.date.isBiggerOrEqualValue(startOfMonth) &
+            t.date.isSmallerThanValue(endOfMonth),
       );
+    }
+
+    if (startDate != null) {
+      final sDate = DateTime(startDate.year, startDate.month, startDate.day);
+      query.where((t) => t.date.isBiggerOrEqualValue(sDate));
+    }
+
+    if (endDate != null) {
+      final eDate = DateTime(endDate.year, endDate.month, endDate.day)
+          .add(const Duration(days: 1));
+      query.where((t) => t.date.isSmallerThanValue(eDate));
+    }
+
+    if (minAmount != null) {
+      query.where((t) => t.amount.isBiggerOrEqualValue(minAmount));
+    }
+
+    if (maxAmount != null) {
+      query.where((t) => t.amount.isSmallerOrEqualValue(maxAmount));
     }
 
     if (categoryId != null) {
@@ -117,7 +140,7 @@ class TransactionDao extends DatabaseAccessor<AppDatabase>
 
     if (sourceId != null) {
       query.where(
-            (t) => t.sourceId.equals(sourceId) | t.targetSourceId.equals(sourceId),
+        (t) => t.sourceId.equals(sourceId) | t.targetSourceId.equals(sourceId),
       );
     }
 

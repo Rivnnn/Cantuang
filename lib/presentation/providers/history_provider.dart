@@ -12,19 +12,31 @@ class HistoryFilter {
   final int? categoryId;
   final int? sourceId;
   final String searchQuery;
+  final DateTime? startDate;
+  final DateTime? endDate;
+  final int? minAmount;
+  final int? maxAmount;
 
   const HistoryFilter({
     this.month,
     this.categoryId,
     this.sourceId,
     this.searchQuery = '',
+    this.startDate,
+    this.endDate,
+    this.minAmount,
+    this.maxAmount,
   });
 
   bool get hasActiveFilter =>
       month != null ||
-          categoryId != null ||
-          sourceId != null ||
-          searchQuery.trim().isNotEmpty;
+      categoryId != null ||
+      sourceId != null ||
+      searchQuery.trim().isNotEmpty ||
+      startDate != null ||
+      endDate != null ||
+      minAmount != null ||
+      maxAmount != null;
 
   HistoryFilter copyWith({
     DateTime? month,
@@ -34,12 +46,24 @@ class HistoryFilter {
     int? sourceId,
     bool clearSourceId = false,
     String? searchQuery,
+    DateTime? startDate,
+    bool clearStartDate = false,
+    DateTime? endDate,
+    bool clearEndDate = false,
+    int? minAmount,
+    bool clearMinAmount = false,
+    int? maxAmount,
+    bool clearMaxAmount = false,
   }) {
     return HistoryFilter(
       month: clearMonth ? null : (month ?? this.month),
       categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
       sourceId: clearSourceId ? null : (sourceId ?? this.sourceId),
       searchQuery: searchQuery ?? this.searchQuery,
+      startDate: clearStartDate ? null : (startDate ?? this.startDate),
+      endDate: clearEndDate ? null : (endDate ?? this.endDate),
+      minAmount: clearMinAmount ? null : (minAmount ?? this.minAmount),
+      maxAmount: clearMaxAmount ? null : (maxAmount ?? this.maxAmount),
     );
   }
 }
@@ -81,7 +105,7 @@ class HistoryState {
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
       hasMore: hasMore ?? this.hasMore,
       errorMessage:
-      clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
+          clearErrorMessage ? null : (errorMessage ?? this.errorMessage),
     );
   }
 }
@@ -93,8 +117,6 @@ class HistoryNotifier extends Notifier<HistoryState> {
 
   @override
   HistoryState build() {
-    // Dengarkan perubahan jumlah transaksi aktif agar daftar otomatis sinkron
-    // saat pengguna menyimpan transaksi baru di tab Input atau menghapus/memulihkan data.
     ref.listen<AsyncValue<int>>(activeTransactionCountProvider, (prev, next) {
       if (prev?.valueOrNull != null &&
           next.valueOrNull != null &&
@@ -142,6 +164,10 @@ class HistoryNotifier extends Notifier<HistoryState> {
         categoryId: state.filter.categoryId,
         sourceId: state.filter.sourceId,
         searchQuery: state.filter.searchQuery,
+        startDate: state.filter.startDate,
+        endDate: state.filter.endDate,
+        minAmount: state.filter.minAmount,
+        maxAmount: state.filter.maxAmount,
       );
 
       state = state.copyWith(
@@ -169,6 +195,10 @@ class HistoryNotifier extends Notifier<HistoryState> {
         categoryId: state.filter.categoryId,
         sourceId: state.filter.sourceId,
         searchQuery: state.filter.searchQuery,
+        startDate: state.filter.startDate,
+        endDate: state.filter.endDate,
+        minAmount: state.filter.minAmount,
+        maxAmount: state.filter.maxAmount,
       );
 
       state = state.copyWith(
@@ -195,6 +225,10 @@ class HistoryNotifier extends Notifier<HistoryState> {
         categoryId: state.filter.categoryId,
         sourceId: state.filter.sourceId,
         searchQuery: state.filter.searchQuery,
+        startDate: state.filter.startDate,
+        endDate: state.filter.endDate,
+        minAmount: state.filter.minAmount,
+        maxAmount: state.filter.maxAmount,
       );
 
       final combined = <Transaction>[...state.rawItems, ...nextRows];
@@ -214,7 +248,7 @@ class HistoryNotifier extends Notifier<HistoryState> {
 
   void setMonthFilter(DateTime? month) {
     final normalized =
-    month == null ? null : DateTime(month.year, month.month, 1);
+        month == null ? null : DateTime(month.year, month.month, 1);
     state = state.copyWith(
       filter: state.filter.copyWith(
         month: normalized,
@@ -244,6 +278,30 @@ class HistoryNotifier extends Notifier<HistoryState> {
     loadInitial();
   }
 
+  void setDateRangeFilter(DateTime? start, DateTime? end) {
+    state = state.copyWith(
+      filter: state.filter.copyWith(
+        startDate: start,
+        clearStartDate: start == null,
+        endDate: end,
+        clearEndDate: end == null,
+      ),
+    );
+    loadInitial();
+  }
+
+  void setAmountRangeFilter(int? min, int? max) {
+    state = state.copyWith(
+      filter: state.filter.copyWith(
+        minAmount: min,
+        clearMinAmount: min == null,
+        maxAmount: max,
+        clearMaxAmount: max == null,
+      ),
+    );
+    loadInitial();
+  }
+
   void setSearchQuery(String query) {
     state = state.copyWith(
       filter: state.filter.copyWith(searchQuery: query),
@@ -262,9 +320,8 @@ class HistoryNotifier extends Notifier<HistoryState> {
 
   Future<void> softDeleteTransaction(int id) async {
     final db = ref.read(appDatabaseProvider);
-    // Hapus sementara dari state UI secara instan agar Dismissible mulus
     final remaining =
-    state.rawItems.where((item) => item.id != id).toList(growable: false);
+        state.rawItems.where((item) => item.id != id).toList(growable: false);
     state = state.copyWith(
       rawItems: remaining,
       dailyGroups: _buildGroups(remaining),
@@ -287,24 +344,9 @@ class HistoryNotifier extends Notifier<HistoryState> {
     }
     return ok;
   }
-
-  Future<int> seed5000DummyTransactions() async {
-    state = state.copyWith(isInitialLoading: true);
-    final db = ref.read(appDatabaseProvider);
-    final inserted = await db.transactionDao.seedDummyTransactions(count: 5000);
-    await loadInitial();
-    return inserted;
-  }
-
-  Future<int> clearDummyTransactions() async {
-    state = state.copyWith(isInitialLoading: true);
-    final db = ref.read(appDatabaseProvider);
-    final deleted = await db.transactionDao.deleteDummyTransactions();
-    await loadInitial();
-    return deleted;
-  }
 }
 
-final historyProvider = NotifierProvider<HistoryNotifier, HistoryState>(
+final historyProvider =
+    NotifierProvider<HistoryNotifier, HistoryState>(
   HistoryNotifier.new,
 );
