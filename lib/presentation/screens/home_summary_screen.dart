@@ -50,24 +50,28 @@ class HomeSummaryScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 48),
       children: [
-        // 1. Hero Card Total Uang Aktif
+        // 1. Hero Card Total Uang Aktif (Glassmorphic Slate Teal)
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
+            gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                AppColors.slateTeal,
+                AppColors.slateTeal.withValues(alpha: 0.95),
                 AppColors.slateTealDark,
               ],
             ),
             borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.25),
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
-                color: AppColors.slateTeal.withValues(alpha: 0.28),
-                blurRadius: 18,
-                offset: const Offset(0, 8),
+                color: AppColors.slateTeal.withValues(alpha: 0.32),
+                blurRadius: 20,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
@@ -82,9 +86,9 @@ class HomeSummaryScreen extends ConsumerWidget {
                       Text(
                         'Total Uang Aktif',
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontWeight: FontWeight.w500,
-                        ),
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontWeight: FontWeight.w500,
+                            ),
                       ),
                       const SizedBox(width: 6),
                       GestureDetector(
@@ -116,6 +120,9 @@ class HomeSummaryScreen extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -157,11 +164,13 @@ class HomeSummaryScreen extends ConsumerWidget {
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
                   child: Text(
-                    isMasked ? 'Rp ••••••' : RupiahFormatter.format(wallet.totalMoney),
+                    isMasked
+                        ? 'Rp ••••••'
+                        : RupiahFormatter.format(wallet.totalMoney),
                     style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
                   ),
                 ),
               ),
@@ -171,7 +180,7 @@ class HomeSummaryScreen extends ConsumerWidget {
                 error: (_, __) => const SizedBox.shrink(),
                 data: (streak) => Container(
                   padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
@@ -229,187 +238,200 @@ class HomeSummaryScreen extends ConsumerWidget {
 
         const SizedBox(height: 16),
 
-        // 3. Kartu Arus Kas & Sisa Anggaran
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                reportAsync.when(
-                  loading: () => const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-                  error: (e, _) => Text('Gagal memuat arus kas: $e'),
-                  data: (report) {
-                    final monthLabel =
-                    DateFormat('MMMM yyyy').format(report.month);
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Arus Kas $monthLabel',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 3,
-                              ),
-                              decoration: BoxDecoration(
-                                color: report.currentSummary.netCashflow >= 0
-                                    ? colorScheme.tertiaryContainer
-                                    : colorScheme.errorContainer,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                report.currentSummary.netCashflow >= 0
-                                    ? 'Surplus'
-                                    : 'Defisit',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: report.currentSummary.netCashflow >= 0
-                                      ? colorScheme.onTertiaryContainer
-                                      : colorScheme.onErrorContainer,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _CashflowPill(
-                                label: 'Pemasukan',
-                                amount: RupiahFormatter.format(
-                                  report.currentSummary.totalIncome,
-                                ),
-                                icon: Icons.arrow_downward_rounded,
-                                color: colorScheme.tertiary,
-                                bgColor: colorScheme.tertiaryContainer
-                                    .withValues(alpha: 0.55),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _CashflowPill(
-                                label: 'Pengeluaran',
-                                amount: RupiahFormatter.format(
-                                  report.currentSummary.totalExpense,
-                                ),
-                                icon: Icons.arrow_upward_rounded,
-                                color: colorScheme.error,
-                                bgColor: colorScheme.errorContainer
-                                    .withValues(alpha: 0.55),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                budgetAsync.when(
-                  loading: () => const SizedBox.shrink(),
-                  error: (_, __) => const SizedBox.shrink(),
-                  data: (overview) {
-                    if (overview.totalBudgetAllocated <= 0) {
-                      return const SizedBox.shrink();
-                    }
-                    final usedRatio = (overview.totalBudgetSpent /
-                        overview.totalBudgetAllocated)
-                        .clamp(0.0, 1.0);
-                    final now = DateTime.now();
-                    final daysInMonth =
-                    DateUtils.getDaysInMonth(now.year, now.month);
-                    final remainingDays =
-                    (daysInMonth - now.day + 1).clamp(1, 31);
-                    final dailySafeAllowance = overview.totalBudgetRemaining > 0
-                        ? overview.totalBudgetRemaining ~/ remainingDays
-                        : 0;
-
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Divider(height: 24),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Sisa Anggaran Bulan Ini',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelLarge
-                                  ?.copyWith(fontWeight: FontWeight.w600),
-                            ),
-                            Text(
-                              RupiahFormatter.format(
-                                overview.totalBudgetRemaining,
-                              ),
-                              style: TextStyle(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 14,
-                                color: overview.totalBudgetRemaining < 0
-                                    ? colorScheme.error
-                                    : colorScheme.primary,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: LinearProgressIndicator(
-                            value: usedRatio,
-                            minHeight: 8,
-                            backgroundColor:
-                            colorScheme.surfaceContainerHighest,
-                            color: overview.totalBudgetRemaining < 0
-                                ? colorScheme.error
-                                : colorScheme.primary,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          overview.totalBudgetRemaining > 0
-                              ? 'Batas aman harian: ${RupiahFormatter.format(dailySafeAllowance)}/hari ($remainingDays hari tersisa)'
-                              : 'Anggaran bulanan telah melampaui batas alokasi.',
-                          style:
-                          Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ],
+        // 3. Kartu Arus Kas & Sisa Anggaran (Glassmorphism Card)
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: colorScheme.surface.withValues(alpha: 0.88),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: colorScheme.outline.withValues(alpha: 0.22),
+              width: 1.2,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.shadow.withValues(alpha: 0.06),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              reportAsync.when(
+                loading: () => const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(12),
+                    child: CircularProgressIndicator(),
+                  ),
+                ),
+                error: (e, _) => Text('Gagal memuat arus kas: $e'),
+                data: (report) {
+                  final monthLabel =
+                      DateFormat('MMMM yyyy').format(report.month);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Arus Kas $monthLabel',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: report.currentSummary.netCashflow >= 0
+                                  ? colorScheme.tertiaryContainer
+                                  : colorScheme.errorContainer,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              report.currentSummary.netCashflow >= 0
+                                  ? 'Surplus'
+                                  : 'Defisit',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: report.currentSummary.netCashflow >= 0
+                                    ? colorScheme.onTertiaryContainer
+                                    : colorScheme.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _CashflowPill(
+                              label: 'Pemasukan',
+                              amount: RupiahFormatter.format(
+                                report.currentSummary.totalIncome,
+                              ),
+                              icon: Icons.arrow_downward_rounded,
+                              color: colorScheme.tertiary,
+                              bgColor: colorScheme.tertiaryContainer
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _CashflowPill(
+                              label: 'Pengeluaran',
+                              amount: RupiahFormatter.format(
+                                report.currentSummary.totalExpense,
+                              ),
+                              icon: Icons.arrow_upward_rounded,
+                              color: colorScheme.error,
+                              bgColor: colorScheme.errorContainer
+                                  .withValues(alpha: 0.55),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+              budgetAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (overview) {
+                  if (overview.totalBudgetAllocated <= 0) {
+                    return const SizedBox.shrink();
+                  }
+                  final usedRatio = (overview.totalBudgetSpent /
+                          overview.totalBudgetAllocated)
+                      .clamp(0.0, 1.0);
+                  final now = DateTime.now();
+                  final daysInMonth =
+                      DateUtils.getDaysInMonth(now.year, now.month);
+                  final remainingDays =
+                      (daysInMonth - now.day + 1).clamp(1, 31);
+                  final dailySafeAllowance = overview.totalBudgetRemaining > 0
+                      ? overview.totalBudgetRemaining ~/ remainingDays
+                      : 0;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Divider(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Sisa Anggaran Bulan Ini',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelLarge
+                                ?.copyWith(fontWeight: FontWeight.w600),
+                          ),
+                          Text(
+                            RupiahFormatter.format(
+                              overview.totalBudgetRemaining,
+                            ),
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14,
+                              color: overview.totalBudgetRemaining < 0
+                                  ? colorScheme.error
+                                  : colorScheme.primary,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: usedRatio,
+                          minHeight: 8,
+                          backgroundColor:
+                              colorScheme.surfaceContainerHighest,
+                          color: overview.totalBudgetRemaining < 0
+                              ? colorScheme.error
+                              : colorScheme.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        overview.totalBudgetRemaining > 0
+                            ? 'Batas aman harian: ${RupiahFormatter.format(dailySafeAllowance)}/hari ($remainingDays hari tersisa)'
+                            : 'Anggaran bulanan telah melampaui batas alokasi.',
+                        style:
+                            Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
           ),
         ),
 
         const SizedBox(height: 18),
 
-        // 4. Ringkasan 4 Transaksi Terbaru
+        // 4. Ringkasan 4 Transaksi Terbaru (Glassmorphism Card)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
               'Transaksi Terbaru',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
             if (onSeeAllHistory != null)
               TextButton(
@@ -421,37 +443,62 @@ class HomeSummaryScreen extends ConsumerWidget {
         const SizedBox(height: 4),
 
         if (historyState.isInitialLoading)
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: CircularProgressIndicator()),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: colorScheme.surface.withValues(alpha: 0.88),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: colorScheme.outline.withValues(alpha: 0.22),
+              ),
             ),
+            child: const Center(child: CircularProgressIndicator()),
           )
         else if (recentTransactions.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  Icon(
-                    Icons.receipt_long_outlined,
-                    size: 36,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Belum ada transaksi tercatat.\nKetuk "Transaksi Baru" untuk mulai mencatat.',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: colorScheme.surface.withValues(alpha: 0.88),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: colorScheme.outline.withValues(alpha: 0.22),
               ),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.receipt_long_outlined,
+                  size: 36,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Belum ada transaksi tercatat.\nKetuk "Transaksi Baru" untuk mulai mencatat.',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
             ),
           )
         else
-          Card(
+          Container(
+            decoration: BoxDecoration(
+              color: colorScheme.surface.withValues(alpha: 0.88),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: colorScheme.outline.withValues(alpha: 0.22),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colorScheme.shadow.withValues(alpha: 0.06),
+                  blurRadius: 16,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
             child: Column(
               children: List.generate(recentTransactions.length, (index) {
                 final txRow = recentTransactions[index];
@@ -468,9 +515,9 @@ class HomeSummaryScreen extends ConsumerWidget {
                     txRow.note!.startsWith('[Tabungan]');
                 final title = switch (kind) {
                   TransactionKind.transfer =>
-                  'Transfer ke ${targetSource?.name ?? "?"}',
+                    'Transfer ke ${targetSource?.name ?? "?"}',
                   TransactionKind.adjustment =>
-                  category?.name ?? 'Penyesuaian Saldo',
+                    category?.name ?? 'Penyesuaian Saldo',
                   _ => isGoalAllocation
                       ? 'Alokasi Tabungan'
                       : (category?.name ?? 'Tanpa Kategori'),
@@ -498,7 +545,7 @@ class HomeSummaryScreen extends ConsumerWidget {
                   TransactionKind.expense => '-',
                   TransactionKind.transfer => '',
                   TransactionKind.adjustment =>
-                  txEntity.signedAdjustmentAmount >= 0 ? '+' : '-',
+                    txEntity.signedAdjustmentAmount >= 0 ? '+' : '-',
                 };
 
                 final amountColor = switch (kind) {
@@ -506,9 +553,9 @@ class HomeSummaryScreen extends ConsumerWidget {
                   TransactionKind.expense => colorScheme.error,
                   TransactionKind.transfer => colorScheme.primary,
                   TransactionKind.adjustment =>
-                  txEntity.signedAdjustmentAmount >= 0
-                      ? colorScheme.tertiary
-                      : colorScheme.error,
+                    txEntity.signedAdjustmentAmount >= 0
+                        ? colorScheme.tertiary
+                        : colorScheme.error,
                 };
 
                 return Column(
@@ -524,8 +571,8 @@ class HomeSummaryScreen extends ConsumerWidget {
                           kind == TransactionKind.transfer
                               ? Icons.swap_horiz_rounded
                               : CategoryIconMapper.fromName(
-                            category?.icon ?? '',
-                          ),
+                                  category?.icon ?? '',
+                                ),
                           size: 20,
                           color: colorScheme.onSecondaryContainer,
                         ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:catat_uang/domain/services/biometric_security_service.dart';
 import 'package:catat_uang/presentation/providers/security_provider.dart';
 
 class PinLockScreen extends ConsumerStatefulWidget {
@@ -15,7 +14,6 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
   String _enteredPin = '';
   bool _isVerifying = false;
   Timer? _cooldownTimer;
-  final BiometricSecurityService _biometricService = BiometricSecurityService();
 
   @override
   void initState() {
@@ -23,19 +21,6 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
     _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
     });
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _tryBiometricUnlock();
-    });
-  }
-
-  Future<void> _tryBiometricUnlock() async {
-    final authenticated = await _biometricService.authenticate(
-      localizedReason: 'Pindai sidik jari atau biometrik untuk membuka Cantuang',
-    );
-    if (authenticated && mounted) {
-      ref.read(appSecurityProvider.notifier).forceUnlockForTesting();
-    }
   }
 
   @override
@@ -120,7 +105,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Masukkan PIN $targetLength digit atau gunakan sidik jari untuk membuka.',
+                    'Masukkan PIN $targetLength digit untuk membuka catatan keuangan Anda.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           color: colorScheme.onSurfaceVariant,
@@ -179,7 +164,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                 ],
               ),
 
-              // Keypad Numerik 0-9 & Sidik Jari
+              // Keypad Numerik 0-9
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 300),
                 child: Column(
@@ -208,11 +193,7 @@ class _PinLockScreenState extends ConsumerState<PinLockScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        _KeypadIconButton(
-                          tooltip: 'Buka Sidik Jari',
-                          icon: Icons.fingerprint,
-                          onPressed: _tryBiometricUnlock,
-                        ),
+                        const SizedBox(width: 72, height: 72),
                         _KeypadButton(
                           label: '0',
                           onPressed:
