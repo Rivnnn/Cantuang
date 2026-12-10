@@ -9,6 +9,7 @@ import 'package:catat_uang/presentation/providers/security_provider.dart';
 import 'package:catat_uang/presentation/providers/streak_and_reminder_provider.dart';
 import 'package:catat_uang/presentation/widgets/encrypted_backup_dialogs.dart';
 import 'package:catat_uang/presentation/widgets/pin_setup_sheet.dart';
+import 'package:catat_uang/presentation/widgets/recurring_transaction_sheet.dart';
 import 'package:catat_uang/presentation/widgets/top_toast_notification.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -278,6 +279,28 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               );
             },
+          ),
+
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.repeat_outlined),
+              title: const Text(
+                'Transaksi Berulang & Tagihan',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              subtitle: const Text(
+                  'Kelola langganan atau pengeluaran rutin otomatis.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                showModalBottomSheet<void>(
+                  context: context,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => const RecurringTransactionSheet(),
+                );
+              },
+            ),
           ),
 
           const SizedBox(height: 20),

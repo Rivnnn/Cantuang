@@ -7,6 +7,7 @@ import 'package:catat_uang/domain/entities/transaction_entity.dart';
 import 'package:catat_uang/domain/services/balance_calculator.dart';
 import 'package:catat_uang/domain/services/goal_budget_calculator.dart';
 import 'package:catat_uang/domain/services/pin_security_service.dart';
+import 'package:catat_uang/domain/services/recurring_transaction_service.dart';
 import 'package:catat_uang/domain/services/streak_calculator.dart';
 
 void main() {
@@ -156,6 +157,26 @@ void main() {
         ),
         isFalse,
       );
+    });
+
+    test('6. Pengujian RecurringTransactionItem JSON', () {
+      final item = RecurringTransactionItem(
+        id: '123',
+        title: 'Internet Bulanan',
+        amount: 350000,
+        kind: TransactionKind.expense,
+        sourceId: 1,
+        frequency: 'monthly',
+        nextDueDate: DateTime(2026, 12, 1),
+      );
+
+      final json = item.toJson();
+      final restored = RecurringTransactionItem.fromJson(json);
+
+      expect(restored.id, '123');
+      expect(restored.title, 'Internet Bulanan');
+      expect(restored.amount, 350000);
+      expect(restored.kind, TransactionKind.expense);
     });
   });
 }
