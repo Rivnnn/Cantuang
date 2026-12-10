@@ -425,9 +425,17 @@ class $CategoriesTable extends Categories
       defaultConstraints:
           GeneratedColumn.constraintIsAlways('CHECK ("is_archived" IN (0, 1))'),
       defaultValue: const Constant(false));
+  static const VerificationMeta _budgetLimitMeta =
+      const VerificationMeta('budgetLimit');
+  @override
+  late final GeneratedColumn<int> budgetLimit = GeneratedColumn<int>(
+      'budget_limit', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   @override
   List<GeneratedColumn> get $columns =>
-      [id, name, kind, icon, usageCount, isArchived];
+      [id, name, kind, icon, usageCount, isArchived, budgetLimit];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -471,6 +479,12 @@ class $CategoriesTable extends Categories
           isArchived.isAcceptableOrUnknown(
               data['is_archived']!, _isArchivedMeta));
     }
+    if (data.containsKey('budget_limit')) {
+      context.handle(
+          _budgetLimitMeta,
+          budgetLimit.isAcceptableOrUnknown(
+              data['budget_limit']!, _budgetLimitMeta));
+    }
     return context;
   }
 
@@ -492,6 +506,8 @@ class $CategoriesTable extends Categories
           .read(DriftSqlType.int, data['${effectivePrefix}usage_count'])!,
       isArchived: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}is_archived'])!,
+      budgetLimit: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}budget_limit'])!,
     );
   }
 
@@ -508,13 +524,15 @@ class Category extends DataClass implements Insertable<Category> {
   final String icon;
   final int usageCount;
   final bool isArchived;
+  final int budgetLimit;
   const Category(
       {required this.id,
       required this.name,
       required this.kind,
       required this.icon,
       required this.usageCount,
-      required this.isArchived});
+      required this.isArchived,
+      required this.budgetLimit});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
@@ -524,6 +542,7 @@ class Category extends DataClass implements Insertable<Category> {
     map['icon'] = Variable<String>(icon);
     map['usage_count'] = Variable<int>(usageCount);
     map['is_archived'] = Variable<bool>(isArchived);
+    map['budget_limit'] = Variable<int>(budgetLimit);
     return map;
   }
 
@@ -535,6 +554,7 @@ class Category extends DataClass implements Insertable<Category> {
       icon: Value(icon),
       usageCount: Value(usageCount),
       isArchived: Value(isArchived),
+      budgetLimit: Value(budgetLimit),
     );
   }
 
@@ -548,6 +568,7 @@ class Category extends DataClass implements Insertable<Category> {
       icon: serializer.fromJson<String>(json['icon']),
       usageCount: serializer.fromJson<int>(json['usageCount']),
       isArchived: serializer.fromJson<bool>(json['isArchived']),
+      budgetLimit: serializer.fromJson<int>(json['budgetLimit']),
     );
   }
   @override
@@ -560,6 +581,7 @@ class Category extends DataClass implements Insertable<Category> {
       'icon': serializer.toJson<String>(icon),
       'usageCount': serializer.toJson<int>(usageCount),
       'isArchived': serializer.toJson<bool>(isArchived),
+      'budgetLimit': serializer.toJson<int>(budgetLimit),
     };
   }
 
@@ -569,7 +591,8 @@ class Category extends DataClass implements Insertable<Category> {
           String? kind,
           String? icon,
           int? usageCount,
-          bool? isArchived}) =>
+          bool? isArchived,
+          int? budgetLimit}) =>
       Category(
         id: id ?? this.id,
         name: name ?? this.name,
@@ -577,6 +600,7 @@ class Category extends DataClass implements Insertable<Category> {
         icon: icon ?? this.icon,
         usageCount: usageCount ?? this.usageCount,
         isArchived: isArchived ?? this.isArchived,
+        budgetLimit: budgetLimit ?? this.budgetLimit,
       );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -588,6 +612,8 @@ class Category extends DataClass implements Insertable<Category> {
           data.usageCount.present ? data.usageCount.value : this.usageCount,
       isArchived:
           data.isArchived.present ? data.isArchived.value : this.isArchived,
+      budgetLimit:
+          data.budgetLimit.present ? data.budgetLimit.value : this.budgetLimit,
     );
   }
 
@@ -599,13 +625,15 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('kind: $kind, ')
           ..write('icon: $icon, ')
           ..write('usageCount: $usageCount, ')
-          ..write('isArchived: $isArchived')
+          ..write('isArchived: $isArchived, ')
+          ..write('budgetLimit: $budgetLimit')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, name, kind, icon, usageCount, isArchived);
+  int get hashCode =>
+      Object.hash(id, name, kind, icon, usageCount, isArchived, budgetLimit);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -615,7 +643,8 @@ class Category extends DataClass implements Insertable<Category> {
           other.kind == this.kind &&
           other.icon == this.icon &&
           other.usageCount == this.usageCount &&
-          other.isArchived == this.isArchived);
+          other.isArchived == this.isArchived &&
+          other.budgetLimit == this.budgetLimit);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -625,6 +654,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<String> icon;
   final Value<int> usageCount;
   final Value<bool> isArchived;
+  final Value<int> budgetLimit;
   const CategoriesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -632,6 +662,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.icon = const Value.absent(),
     this.usageCount = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.budgetLimit = const Value.absent(),
   });
   CategoriesCompanion.insert({
     this.id = const Value.absent(),
@@ -640,6 +671,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     required String icon,
     this.usageCount = const Value.absent(),
     this.isArchived = const Value.absent(),
+    this.budgetLimit = const Value.absent(),
   })  : name = Value(name),
         kind = Value(kind),
         icon = Value(icon);
@@ -650,6 +682,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<String>? icon,
     Expression<int>? usageCount,
     Expression<bool>? isArchived,
+    Expression<int>? budgetLimit,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -658,6 +691,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (icon != null) 'icon': icon,
       if (usageCount != null) 'usage_count': usageCount,
       if (isArchived != null) 'is_archived': isArchived,
+      if (budgetLimit != null) 'budget_limit': budgetLimit,
     });
   }
 
@@ -667,7 +701,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       Value<String>? kind,
       Value<String>? icon,
       Value<int>? usageCount,
-      Value<bool>? isArchived}) {
+      Value<bool>? isArchived,
+      Value<int>? budgetLimit}) {
     return CategoriesCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
@@ -675,6 +710,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       icon: icon ?? this.icon,
       usageCount: usageCount ?? this.usageCount,
       isArchived: isArchived ?? this.isArchived,
+      budgetLimit: budgetLimit ?? this.budgetLimit,
     );
   }
 
@@ -699,6 +735,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (isArchived.present) {
       map['is_archived'] = Variable<bool>(isArchived.value);
     }
+    if (budgetLimit.present) {
+      map['budget_limit'] = Variable<int>(budgetLimit.value);
+    }
     return map;
   }
 
@@ -710,7 +749,8 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('kind: $kind, ')
           ..write('icon: $icon, ')
           ..write('usageCount: $usageCount, ')
-          ..write('isArchived: $isArchived')
+          ..write('isArchived: $isArchived, ')
+          ..write('budgetLimit: $budgetLimit')
           ..write(')'))
         .toString();
   }
@@ -2958,6 +2998,7 @@ typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
   required String icon,
   Value<int> usageCount,
   Value<bool> isArchived,
+  Value<int> budgetLimit,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<int> id,
@@ -2966,6 +3007,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
   Value<String> icon,
   Value<int> usageCount,
   Value<bool> isArchived,
+  Value<int> budgetLimit,
 });
 
 class $$CategoriesTableFilterComposer
@@ -2994,6 +3036,9 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get budgetLimit => $composableBuilder(
+      column: $table.budgetLimit, builder: (column) => ColumnFilters(column));
 }
 
 class $$CategoriesTableOrderingComposer
@@ -3022,6 +3067,9 @@ class $$CategoriesTableOrderingComposer
 
   ColumnOrderings<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get budgetLimit => $composableBuilder(
+      column: $table.budgetLimit, builder: (column) => ColumnOrderings(column));
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -3050,6 +3098,9 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<bool> get isArchived => $composableBuilder(
       column: $table.isArchived, builder: (column) => column);
+
+  GeneratedColumn<int> get budgetLimit => $composableBuilder(
+      column: $table.budgetLimit, builder: (column) => column);
 }
 
 class $$CategoriesTableTableManager extends RootTableManager<
@@ -3081,6 +3132,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             Value<String> icon = const Value.absent(),
             Value<int> usageCount = const Value.absent(),
             Value<bool> isArchived = const Value.absent(),
+            Value<int> budgetLimit = const Value.absent(),
           }) =>
               CategoriesCompanion(
             id: id,
@@ -3089,6 +3141,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             icon: icon,
             usageCount: usageCount,
             isArchived: isArchived,
+            budgetLimit: budgetLimit,
           ),
           createCompanionCallback: ({
             Value<int> id = const Value.absent(),
@@ -3097,6 +3150,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             required String icon,
             Value<int> usageCount = const Value.absent(),
             Value<bool> isArchived = const Value.absent(),
+            Value<int> budgetLimit = const Value.absent(),
           }) =>
               CategoriesCompanion.insert(
             id: id,
@@ -3105,6 +3159,7 @@ class $$CategoriesTableTableManager extends RootTableManager<
             icon: icon,
             usageCount: usageCount,
             isArchived: isArchived,
+            budgetLimit: budgetLimit,
           ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

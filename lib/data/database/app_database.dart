@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? EncryptedDatabaseOpener.open());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -50,6 +50,9 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(goalAllocations);
           await m.createTable(budgetPlans);
           await m.createTable(budgetAllocations);
+        }
+        if (from < 3) {
+          await m.addColumn(categories, categories.budgetLimit);
         }
       },
       beforeOpen: (details) async {

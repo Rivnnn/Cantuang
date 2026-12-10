@@ -17,6 +17,7 @@ class Categories extends Table {
   TextColumn get icon => text()();
   IntColumn get usageCount => integer().withDefault(const Constant(0))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
+  IntColumn get budgetLimit => integer().withDefault(const Constant(0))();
 }
 
 @TableIndex(name: 'idx_transactions_date', columns: {#date})
