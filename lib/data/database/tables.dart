@@ -35,6 +35,7 @@ class Transactions extends Table {
   IntColumn get categoryId =>
       integer().nullable().references(Categories, #id)();
   TextColumn get note => text().nullable()();
+  TextColumn get receiptImagePath => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get deletedAt => dateTime().nullable()();
 }

@@ -35,7 +35,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? EncryptedDatabaseOpener.open());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -53,6 +53,9 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from < 3) {
           await m.addColumn(categories, categories.budgetLimit);
+        }
+        if (from < 4) {
+          await m.addColumn(transactions, transactions.receiptImagePath);
         }
       },
       beforeOpen: (details) async {

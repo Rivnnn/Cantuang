@@ -809,6 +809,12 @@ class $TransactionsTable extends Transactions
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
       'note', aliasedName, true,
       type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _receiptImagePathMeta =
+      const VerificationMeta('receiptImagePath');
+  @override
+  late final GeneratedColumn<String> receiptImagePath = GeneratedColumn<String>(
+      'receipt_image_path', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
   static const VerificationMeta _createdAtMeta =
       const VerificationMeta('createdAt');
   @override
@@ -833,6 +839,7 @@ class $TransactionsTable extends Transactions
         targetSourceId,
         categoryId,
         note,
+        receiptImagePath,
         createdAt,
         deletedAt
       ];
@@ -889,6 +896,12 @@ class $TransactionsTable extends Transactions
       context.handle(
           _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
     }
+    if (data.containsKey('receipt_image_path')) {
+      context.handle(
+          _receiptImagePathMeta,
+          receiptImagePath.isAcceptableOrUnknown(
+              data['receipt_image_path']!, _receiptImagePathMeta));
+    }
     if (data.containsKey('created_at')) {
       context.handle(_createdAtMeta,
           createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
@@ -922,6 +935,8 @@ class $TransactionsTable extends Transactions
           .read(DriftSqlType.int, data['${effectivePrefix}category_id']),
       note: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}note']),
+      receiptImagePath: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}receipt_image_path']),
       createdAt: attachedDatabase.typeMapping
           .read(DriftSqlType.dateTime, data['${effectivePrefix}created_at'])!,
       deletedAt: attachedDatabase.typeMapping
@@ -944,6 +959,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final int? targetSourceId;
   final int? categoryId;
   final String? note;
+  final String? receiptImagePath;
   final DateTime createdAt;
   final DateTime? deletedAt;
   const Transaction(
@@ -955,6 +971,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       this.targetSourceId,
       this.categoryId,
       this.note,
+      this.receiptImagePath,
       required this.createdAt,
       this.deletedAt});
   @override
@@ -973,6 +990,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || receiptImagePath != null) {
+      map['receipt_image_path'] = Variable<String>(receiptImagePath);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -995,6 +1015,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? const Value.absent()
           : Value(categoryId),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      receiptImagePath: receiptImagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(receiptImagePath),
       createdAt: Value(createdAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
@@ -1014,6 +1037,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       targetSourceId: serializer.fromJson<int?>(json['targetSourceId']),
       categoryId: serializer.fromJson<int?>(json['categoryId']),
       note: serializer.fromJson<String?>(json['note']),
+      receiptImagePath: serializer.fromJson<String?>(json['receiptImagePath']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
     );
@@ -1030,6 +1054,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'targetSourceId': serializer.toJson<int?>(targetSourceId),
       'categoryId': serializer.toJson<int?>(categoryId),
       'note': serializer.toJson<String?>(note),
+      'receiptImagePath': serializer.toJson<String?>(receiptImagePath),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
     };
@@ -1044,6 +1069,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           Value<int?> targetSourceId = const Value.absent(),
           Value<int?> categoryId = const Value.absent(),
           Value<String?> note = const Value.absent(),
+          Value<String?> receiptImagePath = const Value.absent(),
           DateTime? createdAt,
           Value<DateTime?> deletedAt = const Value.absent()}) =>
       Transaction(
@@ -1056,6 +1082,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
             targetSourceId.present ? targetSourceId.value : this.targetSourceId,
         categoryId: categoryId.present ? categoryId.value : this.categoryId,
         note: note.present ? note.value : this.note,
+        receiptImagePath: receiptImagePath.present
+            ? receiptImagePath.value
+            : this.receiptImagePath,
         createdAt: createdAt ?? this.createdAt,
         deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
       );
@@ -1072,6 +1101,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       categoryId:
           data.categoryId.present ? data.categoryId.value : this.categoryId,
       note: data.note.present ? data.note.value : this.note,
+      receiptImagePath: data.receiptImagePath.present
+          ? data.receiptImagePath.value
+          : this.receiptImagePath,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
@@ -1088,6 +1120,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('targetSourceId: $targetSourceId, ')
           ..write('categoryId: $categoryId, ')
           ..write('note: $note, ')
+          ..write('receiptImagePath: $receiptImagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt')
           ..write(')'))
@@ -1096,7 +1129,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 
   @override
   int get hashCode => Object.hash(id, date, amount, kind, sourceId,
-      targetSourceId, categoryId, note, createdAt, deletedAt);
+      targetSourceId, categoryId, note, receiptImagePath, createdAt, deletedAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1109,6 +1142,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.targetSourceId == this.targetSourceId &&
           other.categoryId == this.categoryId &&
           other.note == this.note &&
+          other.receiptImagePath == this.receiptImagePath &&
           other.createdAt == this.createdAt &&
           other.deletedAt == this.deletedAt);
 }
@@ -1122,6 +1156,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int?> targetSourceId;
   final Value<int?> categoryId;
   final Value<String?> note;
+  final Value<String?> receiptImagePath;
   final Value<DateTime> createdAt;
   final Value<DateTime?> deletedAt;
   const TransactionsCompanion({
@@ -1133,6 +1168,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.targetSourceId = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
+    this.receiptImagePath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
   });
@@ -1145,6 +1181,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.targetSourceId = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.note = const Value.absent(),
+    this.receiptImagePath = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
   })  : date = Value(date),
@@ -1160,6 +1197,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<int>? targetSourceId,
     Expression<int>? categoryId,
     Expression<String>? note,
+    Expression<String>? receiptImagePath,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? deletedAt,
   }) {
@@ -1172,6 +1210,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (targetSourceId != null) 'target_source_id': targetSourceId,
       if (categoryId != null) 'category_id': categoryId,
       if (note != null) 'note': note,
+      if (receiptImagePath != null) 'receipt_image_path': receiptImagePath,
       if (createdAt != null) 'created_at': createdAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
     });
@@ -1186,6 +1225,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       Value<int?>? targetSourceId,
       Value<int?>? categoryId,
       Value<String?>? note,
+      Value<String?>? receiptImagePath,
       Value<DateTime>? createdAt,
       Value<DateTime?>? deletedAt}) {
     return TransactionsCompanion(
@@ -1197,6 +1237,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       targetSourceId: targetSourceId ?? this.targetSourceId,
       categoryId: categoryId ?? this.categoryId,
       note: note ?? this.note,
+      receiptImagePath: receiptImagePath ?? this.receiptImagePath,
       createdAt: createdAt ?? this.createdAt,
       deletedAt: deletedAt ?? this.deletedAt,
     );
@@ -1229,6 +1270,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (receiptImagePath.present) {
+      map['receipt_image_path'] = Variable<String>(receiptImagePath.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1249,6 +1293,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('targetSourceId: $targetSourceId, ')
           ..write('categoryId: $categoryId, ')
           ..write('note: $note, ')
+          ..write('receiptImagePath: $receiptImagePath, ')
           ..write('createdAt: $createdAt, ')
           ..write('deletedAt: $deletedAt')
           ..write(')'))
@@ -3190,6 +3235,7 @@ typedef $$TransactionsTableCreateCompanionBuilder = TransactionsCompanion
   Value<int?> targetSourceId,
   Value<int?> categoryId,
   Value<String?> note,
+  Value<String?> receiptImagePath,
   Value<DateTime> createdAt,
   Value<DateTime?> deletedAt,
 });
@@ -3203,6 +3249,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder = TransactionsCompanion
   Value<int?> targetSourceId,
   Value<int?> categoryId,
   Value<String?> note,
+  Value<String?> receiptImagePath,
   Value<DateTime> createdAt,
   Value<DateTime?> deletedAt,
 });
@@ -3240,6 +3287,10 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get receiptImagePath => $composableBuilder(
+      column: $table.receiptImagePath,
+      builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -3282,6 +3333,10 @@ class $$TransactionsTableOrderingComposer
   ColumnOrderings<String> get note => $composableBuilder(
       column: $table.note, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get receiptImagePath => $composableBuilder(
+      column: $table.receiptImagePath,
+      builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
       column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -3321,6 +3376,9 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get receiptImagePath => $composableBuilder(
+      column: $table.receiptImagePath, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -3363,6 +3421,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<int?> targetSourceId = const Value.absent(),
             Value<int?> categoryId = const Value.absent(),
             Value<String?> note = const Value.absent(),
+            Value<String?> receiptImagePath = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
           }) =>
@@ -3375,6 +3434,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             targetSourceId: targetSourceId,
             categoryId: categoryId,
             note: note,
+            receiptImagePath: receiptImagePath,
             createdAt: createdAt,
             deletedAt: deletedAt,
           ),
@@ -3387,6 +3447,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             Value<int?> targetSourceId = const Value.absent(),
             Value<int?> categoryId = const Value.absent(),
             Value<String?> note = const Value.absent(),
+            Value<String?> receiptImagePath = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime?> deletedAt = const Value.absent(),
           }) =>
@@ -3399,6 +3460,7 @@ class $$TransactionsTableTableManager extends RootTableManager<
             targetSourceId: targetSourceId,
             categoryId: categoryId,
             note: note,
+            receiptImagePath: receiptImagePath,
             createdAt: createdAt,
             deletedAt: deletedAt,
           ),
