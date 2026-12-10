@@ -9,9 +9,9 @@ class BiometricSecurityService {
 
   Future<bool> canAuthenticate() async {
     try {
-      final canAuthenticateWithBiometrics = await _auth.canCheckBiometrics;
-      final isDeviceSupported = await _auth.isDeviceSupported();
-      return canAuthenticateWithBiometrics || isDeviceSupported;
+      final canCheck = await _auth.canCheckBiometrics;
+      final isSupported = await _auth.isDeviceSupported();
+      return canCheck || isSupported;
     } catch (_) {
       return false;
     }
@@ -19,15 +19,20 @@ class BiometricSecurityService {
 
   Future<bool> authenticate({required String localizedReason}) async {
     try {
-      if (!await canAuthenticate()) return false;
+      final isSupported = await _auth.isDeviceSupported();
+      final canCheck = await _auth.canCheckBiometrics || isSupported;
+      if (!canCheck) return false;
+
       return await _auth.authenticate(
         localizedReason: localizedReason,
         options: const AuthenticationOptions(
           stickyAuth: true,
-          biometricOnly: true,
+          biometricOnly: false, // Mengizinkan fallback kredensial perangkat
+          useErrorDialogs: true,
         ),
       );
-    } on PlatformException catch (_) {
+    } on PlatformException catch (e) {
+      print('Biometric error: ${e.message}');
       return false;
     } catch (_) {
       return false;

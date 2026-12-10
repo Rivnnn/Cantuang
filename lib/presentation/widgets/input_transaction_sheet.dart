@@ -245,7 +245,7 @@ class _InputTransactionSheetState
     return SafeArea(
       child: Column(
         children: [
-          // Header Modal Popup
+          // Header Modal Popup dengan Tombol Scan Struk Kamera
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
@@ -257,9 +257,37 @@ class _InputTransactionSheetState
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.of(context).pop(),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed: () async {
+                        final picker = ImagePicker();
+                        final picked = await picker.pickImage(
+                          source: ImageSource.camera,
+                          imageQuality: 80,
+                        );
+                        if (picked != null) {
+                          notifier.setReceiptImagePath(picked.path);
+                          notifier.setNote('Scan Struk Kamera');
+                          if (_noteController.text.isEmpty) {
+                            _noteController.text = 'Scan Struk Kamera';
+                          }
+                          TopToast.showSuccess(
+                            context,
+                            'Struk berhasil difoto & dilampirkan',
+                          );
+                        }
+                      },
+                      icon: const Icon(Icons.camera_alt_outlined, size: 16),
+                      label: const Text('Scan Struk'),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -608,45 +636,35 @@ class _InputTransactionSheetState
                     ),
                   ],
 
-                  const SizedBox(height: 12),
-
-                  // Tombol Scan / Lampirkan Struk
-                  Row(
-                    children: [
-                      OutlinedButton.icon(
-                        onPressed: () async {
-                          final picker = ImagePicker();
-                          final picked = await picker.pickImage(
-                            source: ImageSource.gallery,
-                            imageQuality: 80,
-                          );
-                          if (picked != null) {
-                            notifier.setReceiptImagePath(picked.path);
-                            TopToast.showSuccess(
-                              context,
-                              'Struk berhasil dilampirkan',
-                            );
-                          }
-                        },
-                        icon: const Icon(Icons.document_scanner_outlined, size: 18),
-                        label: Text(
-                          inputState.receiptImagePath != null
-                              ? 'Struk Terlampir (1)'
-                              : 'Scan / Lampirkan Struk',
-                        ),
+                  if (inputState.receiptImagePath != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      if (inputState.receiptImagePath != null) ...[
-                        const SizedBox(width: 8),
-                        TextButton(
-                          onPressed: () => notifier.setReceiptImagePath(null),
-                          child: const Text(
-                            'Hapus',
-                            style: TextStyle(color: Colors.red),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.check_circle, color: Colors.green, size: 20),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              'Foto Struk Kamera Terlampir',
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
-                    ],
-                  ),
+                          TextButton(
+                            onPressed: () => notifier.setReceiptImagePath(null),
+                            child: const Text('Hapus', style: TextStyle(color: Colors.red)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -737,9 +755,9 @@ class __QuickCreateSourceDialogState
         ],
       ),
       actions: [
-        TextButton(
+        TestButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Batal'),
+          title: 'Batal',
         ),
         FilledButton(
           onPressed: () async {
@@ -762,6 +780,21 @@ class __QuickCreateSourceDialogState
           child: const Text('Simpan'),
         ),
       ],
+    );
+  }
+}
+
+class TestButton extends StatelessWidget {
+  final VoidCallback onPressed;
+  final String title;
+
+  const TestButton({required this.onPressed, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      child: Text(title),
     );
   }
 }
