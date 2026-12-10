@@ -245,7 +245,7 @@ class _InputTransactionSheetState
     return SafeArea(
       child: Column(
         children: [
-          // Header Modal Popup dengan Tombol Scan Struk Kamera
+          // Header Modal Popup
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(
@@ -257,37 +257,9 @@ class _InputTransactionSheetState
                         fontWeight: FontWeight.bold,
                       ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    FilledButton.tonalIcon(
-                      onPressed: () async {
-                        final picker = ImagePicker();
-                        final picked = await picker.pickImage(
-                          source: ImageSource.camera,
-                          imageQuality: 80,
-                        );
-                        if (picked != null) {
-                          notifier.setReceiptImagePath(picked.path);
-                          notifier.setNote('Scan Struk Kamera');
-                          if (_noteController.text.isEmpty) {
-                            _noteController.text = 'Scan Struk Kamera';
-                          }
-                          TopToast.showSuccess(
-                            context,
-                            'Struk berhasil difoto & dilampirkan',
-                          );
-                        }
-                      },
-                      icon: const Icon(Icons.camera_alt_outlined, size: 16),
-                      label: const Text('Scan Struk'),
-                    ),
-                    const SizedBox(width: 4),
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ],
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
