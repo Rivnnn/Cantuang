@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:catat_uang/presentation/providers/encrypted_backup_provider.dart';
+import 'package:catat_uang/presentation/widgets/top_toast_notification.dart';
 
 class CreateEncryptedBackupDialog extends ConsumerStatefulWidget {
   const CreateEncryptedBackupDialog({super.key});
@@ -25,17 +27,17 @@ class _CreateEncryptedBackupDialogState
   }
 
   Future<void> _submit() async {
-    final password = _passwordController.text;
+    final pwd = _passwordController.text;
     final confirm = _confirmController.text;
 
-    if (password.length < 6) {
+    if (pwd.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Kata sandi minimal 6 karakter.')),
       );
       return;
     }
 
-    if (password != confirm) {
+    if (pwd != confirm) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Konfirmasi kata sandi tidak cocok.')),
       );
@@ -45,7 +47,7 @@ class _CreateEncryptedBackupDialogState
     setState(() => _isSaving = true);
     final summary = await ref
         .read(encryptedBackupProvider.notifier)
-        .createBackup(password);
+        .createBackup(password: pwd);
 
     if (!mounted) return;
     setState(() => _isSaving = false);
@@ -54,13 +56,15 @@ class _CreateEncryptedBackupDialogState
       Navigator.of(context).pop(summary);
     } else {
       final err = ref.read(encryptedBackupProvider).errorMessage ??
-          'Gagal membuat cadangan terenkripsi.';
+          'Gagal membuat cadangan.';
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return AlertDialog(
       title: const Text('Buat Cadangan Terenkripsi'),
       content: SingleChildScrollView(
@@ -69,20 +73,20 @@ class _CreateEncryptedBackupDialogState
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Simpan kata sandi ini dengan baik. Tanpa kata sandi yang tepat, berkas .catatuang.bak tidak dapat dibuka kembali.',
-              style: TextStyle(fontSize: 12),
+              'Lindungi file cadangan database Anda dengan kata sandi enkripsi AES-256.',
+              style: TextStyle(fontSize: 13),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             TextField(
               controller: _passwordController,
-              autofocus: true,
               obscureText: _obscure,
               decoration: InputDecoration(
-                labelText: 'Kata Sandi Cadangan (min. 6 karakter)',
+                labelText: 'Kata Sandi Enkripsi',
                 border: const OutlineInputBorder(),
+                isDense: true,
                 suffixIcon: IconButton(
                   icon: Icon(
-                    _obscure ? Icons.visibility_outlined : Icons.visibility_off,
+                    _obscure ? Icons.visibility_off : Icons.visibility,
                   ),
                   onPressed: () => setState(() => _obscure = !_obscure),
                 ),
@@ -95,6 +99,7 @@ class _CreateEncryptedBackupDialogState
               decoration: const InputDecoration(
                 labelText: 'Ulangi Kata Sandi',
                 border: OutlineInputBorder(),
+                isDense: true,
               ),
             ),
           ],
@@ -102,13 +107,12 @@ class _CreateEncryptedBackupDialogState
       ),
       actions: [
         TextButton(
-          onPressed: _isSaving ? null : () => Navigator.of(context).pop(null),
+          onPressed: _isSaving ? null : () => Navigator.of(context).pop(),
           child: const Text('Batal'),
         ),
-        FilledButton.icon(
+        FilledButton(
           onPressed: _isSaving ? null : _submit,
-          icon: const Icon(Icons.enhanced_encryption_outlined, size: 18),
-          label: const Text('Enkripsi & Simpan'),
+          child: Text(_isSaving ? 'Menyimpan...' : 'Buat Cadangan'),
         ),
       ],
     );
@@ -203,13 +207,43 @@ class _RestoreEncryptedBackupSheetState
             Text(
               'Pulihkan Cadangan Terenkripsi',
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+                    fontWeight: FontWeight.bold,
+                  ),
             ),
             const SizedBox(height: 6),
             Text(
               'Pemulihan akan menggantikan seluruh data lokal saat ini dengan isi berkas cadangan .catatuang.bak.',
               style: TextStyle(fontSize: 12, color: colorScheme.error),
+            ),
+            const SizedBox(height: 12),
+            // Tombol Browse File Manual
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  final XFile? file = await openFile(
+                    acceptedTypeGroups: [
+                      const XTypeGroup(
+                        label: 'Cantuang Backup',
+                        extensions: ['bak', 'catatuang'],
+                      ),
+                    ],
+                  );
+                  if (file != null) {
+                    setState(() {
+                      _pathController.text = file.path;
+                    });
+                    if (context.mounted) {
+                      TopToast.showSuccess(
+                        context,
+                        'Berkas dipilih: ${file.name}',
+                      );
+                    }
+                  }
+                },
+                icon: const Icon(Icons.folder_open_outlined, size: 18),
+                label: const Text('Pilih Berkas Lain dari Penyimpanan (Browse)'),
+              ),
             ),
             const SizedBox(height: 12),
             if (state.availableFiles.isNotEmpty) ...[
