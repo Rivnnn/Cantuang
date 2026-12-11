@@ -47,7 +47,7 @@ class _CreateEncryptedBackupDialogState
     setState(() => _isSaving = true);
     final summary = await ref
         .read(encryptedBackupProvider.notifier)
-        .createBackup(password: pwd);
+        .createBackup(pwd);
 
     if (!mounted) return;
     setState(() => _isSaving = false);
