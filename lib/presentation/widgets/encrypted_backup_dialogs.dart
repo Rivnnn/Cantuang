@@ -224,7 +224,7 @@ class _RestoreEncryptedBackupSheetState
             SizedBox(
               width: double.infinity,
               height: 52,
-              child: FilledButton.tonal.icon(
+              child: FilledButton.tonalIcon(
                 onPressed: _pickFile,
                 icon: const Icon(Icons.folder_open_rounded, size: 20),
                 label: Text(
