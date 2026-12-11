@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:catat_uang/data/services/encrypted_backup_service.dart';
 import 'package:catat_uang/domain/entities/csv_import_result.dart';
 import 'package:catat_uang/presentation/providers/csv_provider.dart';
@@ -20,106 +21,19 @@ class SettingsScreen extends ConsumerWidget {
     WidgetRef ref,
     CsvSyncState csvState,
   ) async {
-    await ref.read(csvSyncProvider.notifier).refreshAvailableFiles();
-    if (!context.mounted) return;
-
-    final pathController = TextEditingController();
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetCtx) {
-        final files = ref.read(csvSyncProvider).availableFiles;
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            16,
-            0,
-            16,
-            MediaQuery.of(sheetCtx).viewInsets.bottom + 16,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Pilih Berkas CSV untuk Diimpor',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                const SizedBox(height: 8),
-                if (files.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 8),
-                    child: Text(
-                      'Belum ada file ekspor CSV tersimpan di folder aplikasi. Anda dapat memasukkan path file lokasi tersimpan.',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  )
-                else ...[
-                  const Text(
-                    'Berkas CSV di Folder Aplikasi:',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 4),
-                  ...files.map((file) {
-                    final fileName = file.path.split(RegExp(r'[/\\]')).last;
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.description_outlined),
-                      title: Text(fileName),
-                      subtitle: Text(
-                        file.path,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11),
-                      ),
-                      trailing: const Icon(Icons.file_upload_outlined),
-                      onTap: () async {
-                        Navigator.pop(sheetCtx);
-                        await ref
-                            .read(csvSyncProvider.notifier)
-                            .importFromFilePath(file.path);
-                      },
-                    );
-                  }),
-                ],
-                const Divider(height: 24),
-                TextField(
-                  controller: pathController,
-                  decoration: const InputDecoration(
-                    labelText: 'Atau masukkan path file .csv',
-                    hintText: '/storage/emulated/0/Download/cantuang.csv',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: () async {
-                      final customPath = pathController.text.trim();
-                      if (customPath.isEmpty) return;
-                      Navigator.pop(sheetCtx);
-                      await ref
-                          .read(csvSyncProvider.notifier)
-                          .importFromFilePath(customPath);
-                    },
-                    icon: const Icon(Icons.upload_file, size: 18),
-                    label: const Text('Impor File CSV'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+    final XFile? file = await openFile(
+      acceptedTypeGroups: [
+        const XTypeGroup(
+          label: 'CSV Transaksi',
+          extensions: ['csv'],
+        ),
+      ],
     );
 
-    pathController.dispose();
+    if (file != null && context.mounted) {
+      TopToast.showSuccess(context, 'Mengimpor ${file.name}...');
+      await ref.read(csvSyncProvider.notifier).importFromFilePath(file.path);
+    }
   }
 
   Future<void> _pickReminderTime(
